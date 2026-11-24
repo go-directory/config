@@ -239,6 +239,7 @@ configTLSListenerKey: /path/to/go-directory/etc/tls/dsa.key
 dn: cn=dib,cn=config
 objectClass: top
 objectClass: goDirConfigDIB
+configOpRouteIDPrefix: 9184a152-1330-4363-80ab-2b39ec17917b
 cn: dib
 
 # note: configDITSuffix MUST be a zero

@@ -10,6 +10,7 @@ var (
 	newFilter            = syntax.NewFilter
 )
 
+type protoEntry = protocol.Entry
 type entryAttr = protocol.EntryAttribute
 type attributeValue = syntax.AttributeValue
 type attributeDesc = syntax.AttributeDescription

@@ -53,8 +53,9 @@ of this type represents the complete manifest of naming contexts, and
 associated configuration parameters, to be honored by the DSA.
 */
 type DIB struct {
-	DN   []byte // cn=dib,cn=config
-	DITs []DIT
+	DN         []byte // cn=dib,cn=config
+	OpRoutePfx []byte `ldap:"configOpRouteIDPrefix"` // []byte(<string uuid>)
+	DITs       []DIT  `ldap:"-"`
 }
 
 /*
@@ -63,6 +64,11 @@ String returns the string representation of the receiver instance.
 func (r DIB) String() string {
 	if len(r.DN) == 0 {
 		return ``
+	}
+
+	var orid = []byte(`00000000-0000-4000-8000-000000000000`)
+	if len(r.OpRoutePfx) > 0 {
+		orid = r.OpRoutePfx
 	}
 
 	bld := &strBuilder{}
@@ -74,6 +80,9 @@ func (r DIB) String() string {
 	bld.WriteString("objectClass: goDirConfigDIB")
 	bld.WriteRune(10)
 	bld.WriteString("cn: dib")
+	bld.WriteRune(10)
+	bld.WriteString("configOpRouteIDPrefix: ")
+	bld.Write(orid)
 	bld.WriteRune(10)
 	bld.WriteRune(10)
 	for i := 0; i < len(r.DITs); i++ {
@@ -117,7 +126,9 @@ type DIT struct {
 	DataDir      []byte              `ldap:"configDataDir"`
 	DataFile     []byte              `ldap:"-"`
 	SchemaParams []byte              `ldap:"configSchemaParametersDN"`
+	OpRoutePfx   []byte              `ldap:"configOpRouteIDPrefix"` // []byte(<string uuid>)
 	Classes      map[string]struct{} `ldap:"-"`
+	dirbase      *DIB                `ldap:"-"`
 
 	// zero or more request op types to disallow
 	// available types: "add" (1), "mod" (2), "mdn" (4), "del (8), "cmp" (16), "srch" (32)
@@ -183,6 +194,12 @@ func (r DIT) String() string {
 	if len(r.DataDir) > 0 {
 		bld.WriteString("configDataDir: ")
 		bld.Write(r.DataDir)
+		bld.WriteRune(10)
+	}
+
+	if len(r.OpRoutePfx) > 0 {
+		bld.WriteString("configOpRouteIDPrefix: ")
+		bld.Write(r.OpRoutePfx)
 		bld.WriteRune(10)
 	}
 
@@ -304,30 +321,38 @@ func (r DIT) String() string {
 }
 
 func dibHandler(r *Config, L *LDIF, _ *Entry, fv reflect.Value, _ string) (err error) {
-	var dib DIB
+	var dirbase *DIB = new(DIB)
 	comma := []byte(`,`)
 	for i := 0; i < len(L.Entries) && err == nil; i++ {
 		this := L.Entries[i]
 		dn := this.DN()
+
 		if !bHasSfx(dn, cnDIBConfigDN) {
 			continue
 		}
+
 		if beqf(dn, cnDIBConfigDN) {
-			dib.DN = dn
+			dirbase.DN = dn
+			orpid := this.(protoEntry).GetAttributeValue(ad(`configOpRouteIDPrefix`))
+			if orpid != nil {
+				dirbase.OpRoutePfx = orpid
+			}
 			continue
 		}
+
 		if bcount(dn, comma) == 2 {
 			// only descend into immediate children
 			// of the "cn=dib,cn=config" context.
 			var dit DIT
 			ge := this.(Entry)
 			if dit, err = ditHandler(r, L, &ge, fv); err == nil {
-				dib.DITs = append(dib.DITs, dit)
+				dit.dirbase = dirbase
+				dirbase.DITs = append(dirbase.DITs, dit)
 			}
 		}
 	}
 
-	fv.Set(reflect.ValueOf(dib))
+	fv.Set(reflect.ValueOf(*dirbase))
 
 	return
 }

@@ -122,6 +122,7 @@ type DIT struct {
 	ParentSuffix []byte              `ldap:"configGlueParentSuffix"`
 	Type         int                 `ldap:"configDITType"`
 	SubPol       int                 `ldap:"configSubordinatesPolicy"`
+	ThreadGrace  int                 `ldap:"configMonitorThreadGracePeriod"`
 	Mode         OctalMode           `ldap:"configDataFileMode"`
 	DataDir      []byte              `ldap:"configDataDir"`
 	DataFile     []byte              `ldap:"-"`
@@ -236,6 +237,11 @@ func (r DIT) String() string {
 	boo = bFalse
 	if r.Monitor {
 		boo = bTrue
+		if r.ThreadGrace > 0 {
+			bld.WriteString("configMonitorThreadGracePeriod: ")
+			bld.WriteString(itoa(r.ThreadGrace))
+			bld.WriteRune(10)
+		}
 	}
 	bld.WriteString("configMonitorDIT: ")
 	bld.Write(boo)

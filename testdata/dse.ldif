@@ -309,6 +309,8 @@ cn: example
 configDITType: 2
 configDBNoSync: TRUE
 configDataFileMode: 0660
+configMonitorDIT: TRUE
+configMonitorThreadGracePeriod: 130
 configDITSuffix: dc=example,dc=com
 configDITName: example
 configDataDir: /path/to/go-directory/var/data

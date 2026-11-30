@@ -18,6 +18,7 @@ func TestConfig_ReadBytes(t *testing.T) {
 	//} else if err = verify(t, cfg); err != nil {
 	//	t.Fatalf("%s failed: %v\n", t.Name(), err)
 	//}
+	//t.Logf("\n%#v", cfg) // raw output
 	t.Logf("\n%s", cfg) // LDIF output
 }
 

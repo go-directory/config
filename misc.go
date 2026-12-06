@@ -34,6 +34,7 @@ var (
 var (
 	readFile = os.ReadFile
 	mkdir    = os.Mkdir
+	getEnv   = os.Getenv
 )
 
 type (

@@ -3,6 +3,7 @@ objectClass: top
 objectClass: goDirConfig
 cn: config
 configDSEPath: /path/to/go-directory/etc/dse.ldif
+configAllowChildrenScope: TRUE
 
 dn: cn=controls,cn=config
 objectClass: top

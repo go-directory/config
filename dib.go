@@ -123,6 +123,7 @@ type DIT struct {
 	Type         int                 `ldap:"configDITType"`
 	SubPol       int                 `ldap:"configSubordinatesPolicy"`
 	ThreadGrace  int                 `ldap:"configMonitorThreadGracePeriod"`
+	ConnGrace    int                 `ldap:"configMonitorConnectionGracePeriod"`
 	Mode         OctalMode           `ldap:"configDataFileMode"`
 	DataDir      []byte              `ldap:"configDataDir"`
 	DataFile     []byte              `ldap:"-"`
@@ -242,6 +243,12 @@ func (r DIT) String() string {
 			bld.WriteString(itoa(r.ThreadGrace))
 			bld.WriteRune(10)
 		}
+	}
+
+	if r.ConnGrace > 0 {
+		bld.WriteString("configMonitorConnectionGracePeriod: ")
+		bld.WriteString(itoa(r.ConnGrace))
+		bld.WriteRune(10)
 	}
 	bld.WriteString("configMonitorDIT: ")
 	bld.Write(boo)

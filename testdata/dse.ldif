@@ -290,6 +290,20 @@ configDITSuffix: cn=config
 configDITName: config
 configProhibitedRequests: mdn
 
+dn: cn=monitor,cn=dib,cn=config
+objectClass: top
+objectClass: goDirConfigDIT
+cn: monitor
+configDITType: 1
+configDataFileMode: 0664
+configDITSuffix: cn=monitor
+configDITName: monitor
+configMonitorConnectionGracePeriod: 60
+configSubordinatesPolicy: 1
+configProhibitedRequests: add
+configProhibitedRequests: del
+configProhibitedRequests: mdn
+
 dn: cn=state,cn=dib,cn=config
 objectClass: top
 objectClass: goDirConfigDIT
